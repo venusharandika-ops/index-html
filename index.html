@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PDFNEXA: Everything You Need. One PDF Platform.</title>
+<meta name="description" content="Merge, split, rotate, watermark, sign and convert PDFs privately in your browser.">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{--bg:#fff;--soft:#eef3ff;--ink:#0a1633;--mute:#51607f;--line:#d6defa;--blue:#1f5bff}
+.dark{--bg:#08122b;--soft:#10204a;--ink:#f2f6ff;--mute:#a9b8da;--line:#263a70;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Plus Jakarta Sans',system-ui,sans-serif}
+a{color:inherit}header,main,footer{max-width:1080px;margin:auto;padding:16px 20px}
+header{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.logo{font-weight:800;font-size:22px;text-decoration:none;margin-right:auto;display:flex;gap:8px;align-items:center}
+h1{font-size:clamp(36px,7vw,68px);line-height:1.05;letter-spacing:-.03em;margin:28px 0 12px}h2{margin:52px 0 14px}
+p{max-width:65ch;color:var(--mute)}
+button,input,textarea,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 14px}
+button{cursor:pointer}.go{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}button:disabled{opacity:.5}
+.drop{display:block;border:2px dashed var(--blue);background:var(--soft);border-radius:18px;padding:40px 20px;text-align:center;margin:18px 0;cursor:pointer}.drop.over{outline:4px solid var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;text-decoration:none;transition:border-color .2s,transform .2s}.card:hover{border-color:var(--blue);transform:translateY(-2px)}
+.card b{display:block}.card span{font-size:14px;color:var(--mute)}
+.row{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}.row span{margin-right:auto;overflow-wrap:anywhere}
+label.f{display:block;margin:12px 0;font-weight:600}label.f>*{display:block;width:100%;max-width:460px;font-weight:400}
+progress{width:100%;accent-color:var(--blue)}details{border-bottom:1px solid var(--line);padding:12px 0}
+footer{border-top:1px solid var(--line);margin-top:60px;display:flex;gap:20px;flex-wrap:wrap}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+:root{--free:#08763f;--freebg:#e2f8ec}.dark{--free:#6ff0ae;--freebg:#0e3a2b}
+header{gap:14px}header a{text-decoration:none}
+.free{display:inline-block;background:var(--freebg);color:var(--free);font-size:12px;font-weight:800;border-radius:99px;padding:2px 10px;line-height:1.6}
+h1{text-wrap:balance}h2{line-height:1.25}
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));grid-auto-rows:1fr}
+.card{display:flex;flex-direction:column;gap:8px}.card .top{display:flex;justify-content:space-between;align-items:center}.card b{color:var(--ink)}.card .open{color:var(--blue);font-weight:600;margin-top:auto}
+.ic{display:inline-grid;place-items:center;width:40px;height:40px;flex:none;background:var(--blue);border-radius:8px 14px 8px 8px}.ic svg{width:20px;height:20px;stroke:#fff;color:#fff;transition:transform .2s}.card:hover .ic svg{transform:scale(1.15)}
+.title{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.title h1{margin:0;font-size:clamp(28px,5vw,44px)}
+.btn,.browse{display:inline-block;border-radius:8px;padding:9px 18px;text-decoration:none}.btn{background:var(--blue);color:#fff;font-weight:600}.browse{background:var(--blue);color:#fff;font-weight:600;margin-top:10px}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}.drop:focus-within{outline:3px solid var(--blue)}
+.band{background:var(--soft);border-radius:18px;padding:24px;margin-top:52px}.band h2{margin-top:0}
+@media(max-width:520px){header{gap:10px}header a[href="#privacy"],header a[href="#terms"]{display:none}header button{padding:5px 10px;font-size:14px}}
+.err{color:#c0262d}.dark .err{color:#ff9ba0}.row{flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header>
+<a class="logo" href="#"><svg width="28" height="32" viewBox="0 0 28 32" aria-hidden="true"><path fill="#1f5bff" d="M2 0h16l10 10v22H2z"/><path fill="none" stroke="#fff" stroke-width="3" d="M9 25V14l12 11V14"/></svg>PDFNEXA</a>
+<span class="free">FREE</span><a href="#">Tools</a><a href="#privacy">Privacy</a><a href="#terms">Terms</a><button id="theme">Light / dark</button>
+</header>
+<main id="app"></main>
+<footer><b>PDFNEXA</b><span>Everything You Need. One PDF Platform.</span><a href="#privacy">Privacy policy</a><a href="#terms">Terms of use</a></footer>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<script>
+const {PDFDocument,StandardFonts,rgb,degrees}=PDFLib;
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const MAX_MB=100; // configurable size limit per file
+const $=s=>document.querySelector(s), app=$('#app');
+const val=n=>$('[name="'+n+'"]').value;
+const field=(n,label,def='',type='text')=>`<label class="f">${label}<input name="${n}" type="${type}" value="${def}"></label>`;
+const range=()=>field('pages','Pages, in the order you want (example: 3,1,5-7)');
+const load=async f=>PDFDocument.load(await f.arrayBuffer());
+const pdfOut=async(d,n='pdfnexa.pdf')=>[new Blob([await d.save()],{type:'application/pdf'}),n];
+const zipOut=async(z,n)=>[await z.generateAsync({type:'blob'}),n];
+function parse(s,n){
+  const out=[];
+  for(const part of s.split(',')){
+    const m=part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+    if(!m)throw Error('Enter pages like 1,3,5-7.');
+    const a=+m[1],b=+(m[2]||a);
+    if(a<1||b>n||a>b)throw Error(`Pages must be between 1 and ${n}, with ranges low to high.`);
+    for(let i=a;i<=b;i++)out.push(i-1);
+  }
+  return out;
+}
+async function pick(src,idx){const d=await PDFDocument.create();(await d.copyPages(src,idx)).forEach(p=>d.addPage(p));return d}
+async function images(files){
+  const d=await PDFDocument.create();
+  for(const f of files){
+    const bytes=await f.arrayBuffer();
+    const img=/png$/i.test(f.name)?await d.embedPng(bytes):await d.embedJpg(bytes);
+    d.addPage([img.width,img.height]).drawImage(img,{x:0,y:0,width:img.width,height:img.height});
+  }
+  return pdfOut(d);
+}
+async function render(file,scale,each){
+  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;
+  for(let i=1;i<=pdf.numPages;i++){
+    const page=await pdf.getPage(i),v=page.getViewport({scale}),c=document.createElement('canvas');
+    c.width=v.width;c.height=v.height;
+    await page.render({canvasContext:c.getContext('2d'),viewport:v,background:'#fff'}).promise;
+    await each(c,i,page);progress(i/pdf.numPages);
+  }
+}
+const blobOf=(c,type)=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('A page is too large to render.')),type,.85));
+const toImages=ext=>async([f])=>{const z=new JSZip();await render(f,2,async(c,i)=>z.file(`page-${i}.${ext}`,await blobOf(c,ext==='png'?'image/png':'image/jpeg')));return zipOut(z,`pages-${ext}.zip`)};
+const progress=v=>{const p=$('progress');if(p)p.value=v};
+
+// id: [name, group, description, accept, settings, run, multiple]
+const T={
+merge:['Merge PDF','Organize','Combine PDFs in the order listed.','.pdf','',async fs=>{const d=await PDFDocument.create();for(const f of fs){const s=await load(f);(await d.copyPages(s,s.getPageIndices())).forEach(p=>d.addPage(p))}return pdfOut(d,'merged.pdf')},1],
+split:['Split PDF','Organize','Save every page as its own PDF.','.pdf','',async([f])=>{const s=await load(f),z=new JSZip();for(const i of s.getPageIndices()){z.file(`page-${i+1}.pdf`,await(await pick(s,[i])).save());progress((i+1)/s.getPageCount())}return zipOut(z,'split.zip')}],
+extract:['Extract or reorder pages','Organize','Keep the pages you list, in your order.','.pdf',range(),async([f])=>{const s=await load(f);return pdfOut(await pick(s,parse(val('pages'),s.getPageCount())),'selected.pdf')}],
+remove:['Delete PDF pages','Organize','Remove the pages you list.','.pdf',range(),async([f])=>{const s=await load(f),x=new Set(parse(val('pages'),s.getPageCount())),keep=s.getPageIndices().filter(i=>!x.has(i));if(!keep.length)throw Error('Keep at least one page.');return pdfOut(await pick(s,keep))}],
+rotate:['Rotate PDF','Edit','Turn every page clockwise.','.pdf','<label class="f">Angle<select name="a"><option>90</option><option>180</option><option>270</option></select></label>',async([f])=>{const d=await load(f);d.getPages().forEach(p=>p.setRotation(degrees((p.getRotation().angle+ +val('a'))%360)));return pdfOut(d,'rotated.pdf')}],
+watermark:['Add watermark','Edit','Stamp faint diagonal text on each page.','.pdf',field('t','Watermark text','CONFIDENTIAL'),async([f])=>{const d=await load(f),font=await d.embedFont(StandardFonts.HelveticaBold),t=val('t');for(const p of d.getPages()){const v=view(p),size=Math.min(72,v.w*.9/font.widthOfTextAtSize(t||' ',1)),half=font.widthOfTextAtSize(t,size)*.354;p.drawText(t,{...v.at(v.w/2-half,v.h/2-half),size,font,rotate:degrees(v.r+45),opacity:.25,color:rgb(.3,.3,.4)})}return pdfOut(d,'watermarked.pdf')}],
+numbers:['Add page numbers','Edit','Number pages at the bottom centre.','.pdf',field('s','Start at',1,'number'),async([f])=>{const d=await load(f),font=await d.embedFont(StandardFonts.Helvetica);d.getPages().forEach((p,i)=>{const v=view(p),n=String(+val('s')+i);p.drawText(n,{...v.at((v.w-font.widthOfTextAtSize(n,11))/2,24),size:11,font,rotate:degrees(v.r)})});return pdfOut(d,'numbered.pdf')}],
+sign:['Add visual signature','Edit','Place a signature image on the last page. This is not a certificate-based digital signature.','.pdf','<label class="f">Signature image (PNG)<input name="sig" type="file" accept=".png"></label>',async([f])=>{const s=$('[name=sig]').files[0];if(!s)throw Error('Choose a PNG signature image.');const d=await load(f),img=await d.embedPng(await s.arrayBuffer()),p=d.getPages().at(-1),v=view(p),k=Math.min(160/img.width,70/img.height);p.drawImage(img,{...v.at(v.w-img.width*k-40,40),rotate:degrees(v.r),width:img.width*k,height:img.height*k});return pdfOut(d,'signed.pdf')}],
+crop:['Crop PDF','Edit','Trim the visible margins. Hidden content stays inside the file, so do not use this to redact.','.pdf',field('m','Margin to trim from each side (%)',5,'number'),async([f])=>{const m=+val('m')/100;if(!(m>0&&m<.45))throw Error('Choose a margin between 1 and 44.');const d=await load(f);d.getPages().forEach(p=>{const b=p.getCropBox();p.setCropBox(b.x+b.width*m,b.y+b.height*m,b.width*(1-2*m),b.height*(1-2*m))});return pdfOut(d,'cropped.pdf')}],
+meta:['Edit metadata','Edit','Change title and author. Blank fields stay as they are.','.pdf',field('title','Title')+field('author','Author'),async([f])=>{const d=await load(f);if(val('title'))d.setTitle(val('title'));if(val('author'))d.setAuthor(val('author'));return pdfOut(d)}],
+compress:['Compress PDF','Optimize','Shrink scanned PDFs. Pages become images, so text can no longer be selected.','.pdf','',async([f])=>{const d=await PDFDocument.create();await render(f,1.5,async(c,i,page)=>{const img=await d.embedJpg(await(await blobOf(c,'image/jpeg')).arrayBuffer()),v=page.getViewport({scale:1});d.addPage([v.width,v.height]).drawImage(img,{x:0,y:0,width:v.width,height:v.height})});const out=await pdfOut(d,'compressed.pdf');if(out[0].size>=f.size)throw Error('This file is already compact. Compressing it this way would make it larger.');return out}],
+jpg:['PDF to JPG','Convert','Each page as a JPG, in a ZIP.','.pdf','',toImages('jpg')],
+png:['PDF to PNG','Convert','Each page as a PNG, in a ZIP.','.pdf','',toImages('png')],
+img:['JPG and PNG to PDF','Convert','Turn images or phone scans into one PDF.','.jpg,.jpeg,.png','',images,1],
+text:['Text to PDF','Convert','Turn a .txt file into an A4 PDF (Latin characters).','.txt','',async([f])=>{const d=await PDFDocument.create(),font=await d.embedFont(StandardFonts.Helvetica);let p,y=0;for(const para of (await f.text()).replace(/\r/g,'').replace(/\t/g,'    ').split('\n')){let line='';const lines=[];for(const ch of para){if(font.widthOfTextAtSize(line+ch,11)>495){const cut=line.lastIndexOf(' ');if(cut>0){lines.push(line.slice(0,cut));line=line.slice(cut+1)}else{lines.push(line);line=''}}line+=ch}lines.push(line);for(const l of lines){if(y<50){p=d.addPage([595,842]);y=790}p.drawText(l,{x:50,y,size:11,font});y-=16}}return pdfOut(d,'text.pdf')}]
+};
+
+const I={merge:'combine',split:'split',extract:'file-output',remove:'file-minus',rotate:'rotate-cw',watermark:'stamp',numbers:'hash',sign:'signature',crop:'crop',meta:'tags',compress:'file-archive',jpg:'file-image',png:'images',img:'image-plus',text:'file-text'};
+const icon=k=>`<span class="ic" aria-hidden="true"><i data-lucide="${I[k]}"></i></span>`;
+const icons=()=>window.lucide&&lucide.createIcons();
+// Map a position as seen on screen to page coordinates, including rotated pages
+function view(p){const b=p.getCropBox(),r=((p.getRotation().angle%360)+360)%360,side=r%180!==0;
+  return{r,w:side?b.height:b.width,h:side?b.width:b.height,at:(u,v)=>{const[x,y]=r===90?[b.width-v,u]:r===180?[b.width-u,b.height-v]:r===270?[v,b.height-u]:[u,v];return{x:b.x+x,y:b.y+y}}}}
+const recent=()=>{try{return JSON.parse(localStorage.recent||'[]').filter(k=>T[k])}catch{return[]}};
+const cards=ids=>`<div class="grid">${ids.map(k=>`<a class="card" href="#${k}"><div class="top">${icon(k)}<span class="free">FREE</span></div><b>${T[k][0]}</b><span>${T[k][2]}</span><span class="open">Open tool</span></a>`).join('')}</div>`;
+let files=[],url,queued=[];
+
+function home(){
+  const groups=[...new Set(Object.values(T).map(t=>t[1]))], r=recent();
+  app.innerHTML=`<span class="free" style="font-size:16px;margin-top:20px">100% FREE</span><h1>All Your PDF Tools. One Powerful Platform.</h1><p>Convert, compress, merge and manage your documents easily. Professional PDF tools, completely FREE.</p>
+  <label class="drop" id="hero"><b>Drop PDFs here to merge them</b><br><span class="browse">Browse Files</span><input type="file" accept=".pdf" multiple></label><div id="msg" role="alert"></div>
+  <h2>Powerful PDF Tools. Completely FREE.</h2><p>Enjoy powerful PDF tools without paying a subscription. No hidden charges. No premium paywall.</p>
+  <input id="q" type="search" placeholder="Search tools" aria-label="Search tools"><div id="found" style="margin-top:12px"></div>
+  ${r.length?'<h2>Recently used</h2>'+cards(r):''}
+  <h2>Most popular</h2>${cards(['merge','compress','jpg','img'])}
+  ${groups.map(g=>`<h2>${g}</h2>`+cards(Object.keys(T).filter(k=>T[k][1]===g))).join('')}
+  <section class="band"><h2>Free forever</h2><p>Every tool on this page is free to use, with no account and no payment. Files can be up to ${MAX_MB} MB each, and very large jobs depend on your device's memory.</p><a class="btn" href="#merge">Start with Merge PDF</a></section>
+  <h2>How it works</h2><ol><li>Choose a tool and add your file.</li><li>Adjust the settings and start processing.</li><li>Download the result.</li></ol>
+  <h2>Why choose PDFNEXA</h2><p>No account, no upload queue and no watermark added unless you ask for one.</p>
+  <h2>Security and privacy</h2><p>Documents are processed in your browser and are not uploaded. The site loads its libraries and font from public content delivery networks.</p>
+  <h2>Questions</h2>
+  <details><summary>Are my files uploaded?</summary><p>No. Processing happens in your browser.</p></details>
+  <details><summary>Is there a size limit?</summary><p>${MAX_MB} MB per file. Very large documents also depend on your device's memory.</p></details>
+  <details><summary>Can I use password-protected PDFs?</summary><p>The editing tools do not accept encrypted PDFs.</p></details>`;
+  $('#q').oninput=e=>{const q=e.target.value.toLowerCase().trim();$('#found').innerHTML=q?cards(Object.keys(T).filter(k=>(T[k][0]+T[k][2]).toLowerCase().includes(q))):'';if(q&&!$('#found .card'))$('#found').textContent='No tool matches that search.';icons()};
+  dropzone($('#hero'),fs=>{const ok=valid(fs,'.pdf');if(ok.length){queued=ok;location.hash='merge'}});
+}
+function dropzone(el,add){
+  el.ondragover=e=>{e.preventDefault();el.classList.add('over')};
+  el.ondragleave=()=>el.classList.remove('over');
+  el.ondrop=e=>{e.preventDefault();el.classList.remove('over');add([...e.dataTransfer.files])};
+  el.querySelector('input').onchange=e=>{add([...e.target.files]);e.target.value=''};
+}
+function valid(fs,accept){
+  const msg=$('#msg');msg.textContent='';
+  return fs.filter(f=>{
+    const ok=accept.split(',').some(x=>f.name.toLowerCase().endsWith(x))&&f.size>0&&f.size<=MAX_MB*1048576;
+    if(!ok){const el=document.createElement('p');el.className='err';el.textContent=`${f.name}: use a non-empty ${accept} file up to ${MAX_MB} MB.`;msg.append(el)}
+    return ok;
+  });
+}
+function list(){
+  $('#list').innerHTML=files.map((f,i)=>`<div class="row"><span></span>${i?`<button data-up="${i}" aria-label="Move up">↑</button>`:''}<button data-del="${i}">Remove</button></div>`).join('');
+  document.querySelectorAll('#list span').forEach((s,i)=>s.textContent=`${files[i].name} (${(files[i].size/1048576).toFixed(2)} MB)`);
+  $('#run').disabled=!files.length;$('#result').innerHTML='';
+}
+function tool(k){
+  const [name,,desc,accept,settings,run,multi]=T[k];
+  files=[];
+  app.innerHTML=`<p><a href="#">All tools</a></p><div class="title">${icon(k)}<h1>${name}</h1><span class="free">FREE</span></div><p>${desc}</p>
+  <label class="drop" id="dz"><b>Drop ${multi?'files':'a file'} here</b><br><span class="browse">Browse Files</span><br><small>${accept}, up to ${MAX_MB} MB</small><input type="file" accept="${accept}" ${multi?'multiple':''}></label>
+  <div id="msg" role="alert"></div><div id="list"></div>${settings}<button class="go" id="run" disabled>${name}</button><div id="result" role="status"></div>`;
+  dropzone($('#dz'),fs=>{const ok=valid(fs,accept);if(ok.length){files=multi?files.concat(ok):[ok[0]];list()}});
+  if(queued.length&&multi){files=queued;list()}queued=[];
+  $('#list').onclick=e=>{const {up,del}=e.target.dataset;if(del!==undefined)files.splice(+del,1);else if(up>0)files.splice(up-1,0,...files.splice(+up,1));else return;list()};
+  $('#run').onclick=async()=>{
+    const out=$('#result'),btn=$('#run');btn.disabled=true;
+    out.innerHTML='<p>Processing…</p><progress></progress>';
+    try{
+      const [blob,filename]=await run(files);
+      if(!out.isConnected)return;
+      URL.revokeObjectURL(url);url=URL.createObjectURL(blob);
+      out.innerHTML=`<p>Your file is ready.</p><a class="btn" href="${url}" download="${filename}">Download ${filename}</a> <button id="again">Process another file</button>`;
+      $('#again').onclick=()=>tool(k);
+      try{localStorage.recent=JSON.stringify([k,...recent().filter(x=>x!==k)].slice(0,3))}catch{}
+    }catch(e){
+      out.innerHTML='<p class="err"></p>';
+      out.firstChild.textContent=/encrypt/i.test(e.message)?'This PDF is encrypted. Use an unprotected copy.':'Could not process the file. '+e.message;
+    }
+    btn.disabled=false;
+  };
+}
+const pages={
+privacy:['Privacy policy','Files you select are processed in your browser and are not sent to PDFNEXA. Your browser stores your theme and recently used tools locally. Third-party networks that deliver the fonts and libraries receive ordinary request data such as your IP address.'],
+terms:['Terms of use','Only process documents you own or are authorised to change. The tools are provided as is, without warranty. Keep your original files and check every result before relying on it.']
+};
+function route(){
+  const k=location.hash.slice(1);URL.revokeObjectURL(url);
+  if(T[k])tool(k);else if(pages[k])app.innerHTML=`<h1>${pages[k][0]}</h1><p>${pages[k][1]}</p>`;else home();
+  icons();scrollTo(0,0);
+}
+const setTheme=d=>document.documentElement.classList.toggle('dark',d);
+try{setTheme(localStorage.theme?localStorage.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches)}catch{}
+$('#theme').onclick=()=>{const d=!document.documentElement.classList.contains('dark');setTheme(d);try{localStorage.theme=d?'dark':'light'}catch{}};
+onhashchange=route;route();
+</script>
+</body>
+</html>
